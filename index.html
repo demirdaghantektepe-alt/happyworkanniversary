@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Work Anniversary!</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes confetti {
+          0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        @keyframes sway {
+          0%, 100% { transform: rotate(-3deg); }
+          50% { transform: rotate(3deg); }
+        }
+        @keyframes pulse-glow {
+          0%, 100% { filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5)); transform: scale(1); }
+          50% { filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8)); transform: scale(1.05); }
+        }
+        
+        .animate-confetti { animation: confetti 3s ease-out forwards; }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-sway { animation: sway 3s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        .bg-grid-pattern {
+            background-image: radial-gradient(#E0E7FF 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .shimmer-text {
+            background: linear-gradient(to right, #4F46E5 20%, #FFD700 40%, #FFD700 60%, #4F46E5 80%);
+            background-size: 200% auto;
+            color: transparent;
+            background-clip: text;
+            -webkit-background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- BİLEŞENLER ---
+
+        // Konfeti Parçacığı
+        const ConfettiPiece = ({ color, left, delay, type = 'confetti' }) => (
+            <div
+                className={`absolute top-0 ${type === 'particle' ? 'w-2 h-2 opacity-50' : 'w-3 h-3 opacity-100'} rounded-full animate-confetti`}
+                style={{
+                    backgroundColor: color,
+                    left: `${left}%`,
+                    animationDelay: `${delay}s`,
+                    animationDuration: type === 'particle' ? '5s' : '3s'
+                }}
+            />
+        );
+
+        // Özel Madalya Bileşeni (SVG + CSS)
+        const CustomMedal = () => (
+            <div className="relative w-32 h-32 mx-auto mb-4 animate-sway origin-top">
+                {/* Kurdele */}
+                <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+                    {/* Sol Kurdele */}
+                    <path d="M35 0 L35 40 L20 55 L35 0" fill="#4F46E5" />
+                    {/* Sağ Kurdele */}
+                    <path d="M65 0 L65 40 L80 55 L65 0" fill="#4F46E5" />
+                    {/* V şekli Kurdele */}
+                    <path d="M35 0 L50 35 L65 0" fill="#4338CA" />
+                    
+                    {/* Madalya Yuvarlağı */}
+                    <circle cx="50" cy="60" r="25" fill="#FFD700" className="animate-pulse-glow" />
+                    <circle cx="50" cy="60" r="20" fill="#F59E0B" />
+                    <circle cx="50" cy="60" r="18" fill="#FFD700" />
+                    
+                    {/* Yıldız */}
+                    <path d="M50 50 L53 57 L60 57 L55 61 L57 68 L50 64 L43 68 L45 61 L40 57 L47 57 Z" fill="#FFF" />
+                </svg>
+            </div>
+        );
+
+        // Video Modal Bileşeni
+        const VideoModal = ({ onClose }) => (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+                <div className="bg-white w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl relative" onClick={e => e.stopPropagation()}>
+                    {/* Kapat Butonu */}
+                    <button 
+                        onClick={onClose}
+                        className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors"
+                    >
+                        <i data-lucide="x" width="24" height="24"></i>
+                    </button>
+                    
+                    {/* Video Alanı (16:9) */}
+                    <div className="relative pt-[56.25%] bg-black">
+                        <iframe 
+                            className="absolute top-0 left-0 w-full h-full"
+                            src="https://www.youtube.com/embed/Cf_6Z0r43sE?autoplay=1" // Unity Showreel videosu (Örnek)
+                            title="Celebration Video"
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        ></iframe>
+                    </div>
+                    <div className="p-4 bg-white text-center">
+                        <h3 className="font-bold text-lg text-gray-800">Celebrating Your Journey! 🚀</h3>
+                        <p className="text-gray-500 text-sm">Here is a special look at what we've achieved together.</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // --- ANA UYGULAMA ---
+        function App() {
+            const [isOpen, setIsOpen] = useState(false);
+            const [confetti, setConfetti] = useState([]);
+            const [showVideo, setShowVideo] = useState(false);
+
+            // İkonları oluştur
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            });
+
+            // Konfeti patlatma
+            const fireConfetti = (count = 60, type = 'confetti') => {
+                const colors = ['#FFD700', '#4F46E5', '#22D3EE', '#F59E0B', '#EC4899', '#FFFFFF'];
+                const pieces = Array.from({ length: count }).map((_, i) => ({
+                    id: Date.now() + i,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    left: Math.random() * 100,
+                    delay: Math.random() * 2,
+                    type: type
+                }));
+                
+                // Mevcutlara ekle veya yenile
+                if (type === 'particle') {
+                    setConfetti(prev => [...prev, ...pieces]);
+                } else {
+                    setConfetti(pieces);
+                    setTimeout(() => setConfetti([]), 3500);
+                }
+            };
+
+            // Ön yüz animasyonu (hafif parçacıklar)
+            useEffect(() => {
+                const interval = setInterval(() => {
+                   if (!isOpen) {
+                       fireConfetti(5, 'particle'); // Az miktarda sürekli parçacık
+                   }
+                }, 2000);
+                return () => clearInterval(interval);
+            }, [isOpen]);
+
+            // Kart açılınca patlama
+            useEffect(() => {
+                if (isOpen) {
+                    // Önceki parçacıkları temizle, ana patlamayı yap
+                    setConfetti([]);
+                    setTimeout(() => fireConfetti(80, 'confetti'), 100);
+                }
+            }, [isOpen]);
+
+            const toggleCard = () => {
+                setIsOpen(!isOpen);
+            };
+
+            const handleVideoClick = (e) => {
+                e.stopPropagation(); 
+                fireConfetti(50, 'confetti'); 
+                setShowVideo(true);
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-blue-100 p-4 overflow-hidden relative font-sans bg-grid-pattern">
+                    
+                    {/* Video Modal */}
+                    {showVideo && <VideoModal onClose={() => setShowVideo(false)} />}
+
+                    {/* Arkaplan Süsleri */}
+                    <div className="absolute top-10 right-10 text-indigo-200 animate-float" style={{ animationDelay: '0s' }}>
+                        <i data-lucide="star" width="60" height="60"></i>
+                    </div>
+                    <div className="absolute bottom-20 left-10 text-blue-200 animate-float" style={{ animationDelay: '1.5s' }}>
+                        <i data-lucide="trophy" width="50" height="50"></i>
+                    </div>
+
+                    {/* Konfetiler & Parçacıklar */}
+                    {confetti.map((piece) => (
+                        <ConfettiPiece key={piece.id} color={piece.color} left={piece.left} delay={piece.delay} type={piece.type} />
+                    ))}
+
+                    {/* Ana Kart Container */}
+                    <div className="relative w-full max-w-md perspective-1000 group cursor-pointer" onClick={toggleCard}>
+                        
+                        <div className={`relative w-full bg-white rounded-xl shadow-2xl transition-all duration-700 transform-style-3d ${isOpen ? 'rotate-y-180' : ''}`} style={{ minHeight: '540px' }}>
+                            
+                            {/* ÖN YÜZ (KAPALI) */}
+                            <div className="absolute inset-0 backface-hidden rounded-xl overflow-hidden bg-white border border-indigo-100 shadow-xl flex flex-col items-center justify-center p-8 text-center z-20">
+                                <div className="bg-gradient-to-br from-indigo-600 to-blue-500 w-full h-2 absolute top-0 left-0"></div>
+                                
+                                {/* Yeni Animasyonlu Madalya */}
+                                <CustomMedal />
+                                
+                                <h1 className="text-4xl font-extrabold text-gray-900 mb-2 z-10 tracking-tight shimmer-text">
+                                    Milestone Unlocked!
+                                </h1>
+                                
+                                <div className="w-16 h-1 bg-indigo-500 rounded-full mb-4"></div>
+                                <p className="text-gray-500 text-lg z-10 font-light">Celebrating Excellence</p>
+                                
+                                <div className="mt-12 flex flex-col items-center gap-2 animate-pulse">
+                                    <span className="text-xs text-gray-400 uppercase tracking-widest font-semibold">Tap to Reveal</span>
+                                    <i data-lucide="chevron-down" className="text-gray-300"></i>
+                                </div>
+                                
+                                {/* Dekoratif Çizgiler */}
+                                <div className="absolute bottom-0 right-0 opacity-10 pointer-events-none">
+                                    <i data-lucide="sparkles" width="150" height="150" className="text-indigo-900"></i>
+                                </div>
+                            </div>
+
+                            {/* ARKA YÜZ (AÇIK) */}
+                            <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-xl overflow-hidden bg-white border border-gray-200 shadow-inner flex flex-col items-center p-8 text-center z-10">
+                                
+                                {/* LOGO ALANI */}
+                                <div className="w-full flex justify-center mb-4">
+                                    <img 
+                                        src="https://drive.google.com/thumbnail?id=1XMDRCypD8Vg7ZQq4LTNU7_kpaq2PjduC&sz=w400" 
+                                        alt="Logo" 
+                                        className="h-14 object-contain" 
+                                    />
+                                </div>
+
+                                <div className="flex-1 flex flex-col justify-center items-center space-y-3">
+                                    <div className="relative text-yellow-500 mb-2">
+                                        <i data-lucide="crown" width="48" height="48" className="animate-bounce mx-auto"></i>
+                                        <div className="absolute -top-1 -right-3 animate-pulse text-blue-400">
+                                            <i data-lucide="sparkles" width="20" height="20" fill="currentColor"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <h2 className="text-2xl font-bold text-gray-800">Happy Work Anniversary!</h2>
+                                    
+                                    <p className="text-gray-600 text-sm leading-relaxed px-2">
+                                        Thank you for everything you bring to Telenity. 🎉
+                                    </p>
+                                    
+                                    <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 w-full mt-2 relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
+                                        <p className="text-indigo-800 font-medium text-sm italic relative z-10">
+                                            Here’s to many more years filled with learning, collaboration and moments worth celebrating. ✨
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* VIDEO BUTONU */}
+                                <div className="mt-6 pt-4 border-t border-gray-100 w-full">
+                                    <button 
+                                        onClick={handleVideoClick}
+                                        className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-xl group"
+                                    >
+                                        <div className="bg-white/20 rounded-full p-1 group-hover:bg-white/30 transition-colors">
+                                            <i data-lucide="play" width="16" height="16" fill="currentColor"></i>
+                                        </div>
+                                        <span className="font-bold text-sm">Watch Celebration Video</span>
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p className="absolute bottom-4 text-gray-400 text-xs opacity-50"> </p>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
